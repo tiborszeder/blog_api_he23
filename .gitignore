@@ -11,3 +11,6 @@ wheels/
 
 # app related files
 *.db
+
+# vscode
+.vscode/
