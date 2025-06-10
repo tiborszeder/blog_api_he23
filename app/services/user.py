@@ -3,13 +3,17 @@ from app.database import SessionDep
 from app.models.user import User
 from app.schemas.user import UserCreate
 from sqlmodel import select
+from sqlalchemy.exc import IntegrityError
 
 
 def create_user(user: UserCreate, session: SessionDep) -> User:
     db_user = User.model_validate(user)
-    session.add(db_user)
-    session.commit()
-    session.refresh(db_user)
+    try:
+        session.add(db_user)
+        session.commit()
+        session.refresh(db_user)
+    except IntegrityError:
+        raise HTTPException(status_code=409, detail="Email is already taken.")
     return db_user
 
 def get_users(session: SessionDep, offset: int = 0, limit: int = 100) -> list[User]:

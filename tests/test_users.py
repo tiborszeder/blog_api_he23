@@ -36,7 +36,7 @@ def test_create_user():
         "email": "homer@simpsons.com", 
         "password": "doughnut",
     })
-    assert response.status_code == 200
+    assert response.status_code == 201
     data = response.json()
     assert "id" in data
     assert data["email"] == "homer@simpsons.com"
@@ -49,3 +49,74 @@ def test_create_user():
     assert len(users) == 1
     assert users[0]["email"] == "homer@simpsons.com"
     assert users[0]["id"] == user_id
+
+def test_password_not_returned():
+    response = client.post("/users/", json={
+        "email": "homer@simpons.com",
+        "password": "doughnut",
+    })
+    assert response.status_code == 201
+    data = response.json()
+    assert "password" not in data
+
+    response = client.get("/users/")
+    assert response.status_code == 200
+    users = response.json()
+    assert len(users) == 1
+    assert "password" not in users[0]
+
+def test_unique_email():
+    response = client.post("/users/", json={
+        "email": "homer@simpsons.com",
+        "password": "doughnut",
+    })
+    assert response.status_code == 201
+
+    response = client.post("/users/", json={
+        "email": "homer@simpsons.com",
+        "password": "doughnut",
+    })
+    assert response.status_code == 409
+    data = response.json()
+    assert data["detail"] == "Email is already taken."
+
+def test_password_present():
+    response = client.post("/users/", json={
+        "email": "homer@simpsons.com"
+    })
+    assert response.status_code == 422
+    data = response.json()
+    assert data["detail"][0]["msg"] == "Field required"
+    assert "password" in data["detail"][0]["loc"]
+
+def test_get_post_detail():
+    response = client.post("/users/", json={
+        "email": "homer@simpsons.com",
+        "password": "doughnut",
+    })
+
+    assert response.status_code == 201
+    data = response.json()
+    user_id = data["id"]
+
+    response = client.post("/posts/", json={
+        "title": "First Post",
+        "content": "This is the content of the first post.",
+        "user_id": user_id
+    })
+
+    assert response.status_code == 201
+    data = response.json()
+    post_id = data["id"]
+
+    response = client.get(f"/posts/{post_id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == post_id
+    assert data["title"] == "First Post"
+
+def test_post_not_found():
+    response = client.get("/posts/999")
+    assert response.status_code == 404
+    data = response.json()
+    assert data["detail"] == "Post not found"

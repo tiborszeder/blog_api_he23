@@ -10,7 +10,7 @@ from app.services.user import (
 
 router = APIRouter(prefix="/users", tags=["users"])
 
-@router.post("/", response_model=UserPublic)
+@router.post("/", response_model=UserPublic, status_code=201)
 def create_user(user: UserCreate, session: SessionDep):
     return create_user_service(user, session)
 
