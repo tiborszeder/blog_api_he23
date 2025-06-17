@@ -1,4 +1,9 @@
 from sqlmodel import Field, Relationship, SQLModel
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.models.post import Post
+    from app.models.comment import Comment
 
 class User(SQLModel, table=True):
     id: int = Field(default=None, primary_key=True)
