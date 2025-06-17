@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel
 from app.schemas.user import UserPublic
 
@@ -11,3 +12,4 @@ class PostCreate(PostBase):
 class PostPublic(PostBase):
     id: int
     user: UserPublic
+    created_at: datetime
