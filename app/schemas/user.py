@@ -8,3 +8,6 @@ class UserCreate(UserBase):
 
 class UserPublic(UserBase):
     id: int
+
+class UserAuth(UserCreate):
+    pass

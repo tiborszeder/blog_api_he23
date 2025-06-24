@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from app.database import SessionDep
 from app.models.user import User
-from app.schemas.user import UserCreate
+from app.schemas.user import UserCreate, UserAuth
 from sqlmodel import select
 from sqlalchemy.exc import IntegrityError
 
@@ -27,3 +27,9 @@ def delete_user(user_id: int, session: SessionDep) -> dict:
     session.delete(user)
     session.commit()
     return {"ok": True}
+
+def authenticate_user(email: str, password: str, session: SessionDep) -> User:
+    db_user = session.exec(select(User).where(User.email == email)).first()
+    if not db_user or not db_user.password == password:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    return db_user
