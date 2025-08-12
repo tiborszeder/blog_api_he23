@@ -1,11 +1,14 @@
 from typing import Annotated
 from fastapi import APIRouter, Query
 from app.database import SessionDep
-from app.schemas.user import UserAuth, UserPublic
+from app.schemas.user import UserAuth
+from app.schemas.jwt import Jwt
+from app.services.jwt import create_jwt
 from app.services.user import authenticate_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-@router.post("/login", response_model=UserPublic)
+@router.post("/login", response_model=Jwt)
 def login(user: UserAuth, session: SessionDep):
-    return authenticate_user(user.email, user.password, session)
+    user = authenticate_user(user.email, user.password, session)
+    return { "access_token": create_jwt(user.id) }
