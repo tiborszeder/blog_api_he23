@@ -8,12 +8,19 @@ from app.services.post import (
     get_post as get_post_service
 )
 from app.database import SessionDep
+from app.security import token_auth
+from app.models.user import User
+from fastapi import Depends
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
 @router.post("/", response_model=PostPublic, status_code=201)
-def create_post(post: PostCreate, session: SessionDep):
-    return create_post_service(post, session)
+def create_post(
+    post: PostCreate,
+    session: SessionDep,
+    user: User = Depends(token_auth)
+    ):
+    return create_post_service(post, user, session)
 
 
 @router.get("/", response_model=list[PostPublic])

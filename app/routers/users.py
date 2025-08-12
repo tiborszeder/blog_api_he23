@@ -7,6 +7,9 @@ from app.services.user import (
     get_users as get_user_service,
     delete_user as delete_user_service
 )
+from app.security import token_auth
+from app.models.user import User
+from fastapi import Depends
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -18,6 +21,7 @@ def create_user(user: UserCreate, session: SessionDep):
 @router.get("/", response_model=list[UserPublic])
 def get_users(
     session: SessionDep,
+    user: User = Depends(token_auth),
     offset: int = 0,
     limit: Annotated[int, Query(le=100)] = 100,
 ):

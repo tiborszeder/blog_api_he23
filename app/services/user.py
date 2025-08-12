@@ -20,6 +20,12 @@ def get_users(session: SessionDep, offset: int = 0, limit: int = 100) -> list[Us
     users = session.exec(select(User).offset(offset).limit(limit)).all()
     return users
 
+def get_user_by_id(user_id: int, session: SessionDep) -> User:
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
 def delete_user(user_id: int, session: SessionDep) -> dict:
     user = session.get(User, user_id)
     if not user:

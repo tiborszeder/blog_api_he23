@@ -2,11 +2,16 @@ from fastapi import HTTPException
 from sqlmodel import select
 from app.database import SessionDep
 from app.models.post import Post
+from app.models.user import User
 from app.schemas.post import PostCreate
 
 
-def create_post(post: PostCreate, session: SessionDep) -> Post:
-    db_post = Post.model_validate(post)
+def create_post(post: PostCreate, user: User, session: SessionDep) -> Post:
+    db_post = Post(
+        title=post.title,
+        content=post.content,
+        user_id=user.id,
+    )
     session.add(db_post)
     session.commit()
     session.refresh(db_post)

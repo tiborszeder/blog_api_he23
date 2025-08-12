@@ -7,7 +7,7 @@ class PostBase(BaseModel):
     content: str
 
 class PostCreate(PostBase):
-    user_id: int
+    pass
 
 class PostPublic(PostBase):
     id: int
